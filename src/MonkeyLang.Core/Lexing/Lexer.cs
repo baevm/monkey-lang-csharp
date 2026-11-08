@@ -1,7 +1,7 @@
-namespace MonkeyLang.Core.Lexer;
 
 using System.Text;
-using MonkeyLang.Core.Token;
+
+namespace MonkeyLang.Core.Lexing;
 
 public class Lexer
 {
@@ -9,8 +9,8 @@ public class Lexer
 
     private readonly string _input;
     private char _currentChar;
-    public uint line;
-    public uint column;
+    public uint line { get; set; }
+    public uint column { get; set; }
     private int _position;
     private int _readPosition;
 
@@ -27,10 +27,9 @@ public class Lexer
 
     public Token NextToken()
     {
-        var token = new Token();
+        Token token;
 
         SkipWhitespaces();
-
         switch (_currentChar)
         {
             case '(': token = new Token(Kind.Lparen); break;
@@ -47,7 +46,7 @@ public class Lexer
             case ASCII_NULL: token = new Token(Kind.Eof); break;
             case '"':
                 var value = ReadString();
-                token = new Token(Kind.String, value);
+                token = new Token(Kind.StringType, value);
                 break;
             case '+':
                 if (PeekChar() == '=')
@@ -125,7 +124,7 @@ public class Lexer
                 else if (IsDigit(_currentChar))
                 {
                     var num = ReadNumber();
-                    return new Token(Kind.Int, num);
+                    return new Token(Kind.IntegerType, num);
                 }
                 else
                 {
@@ -144,7 +143,7 @@ public class Lexer
         var res = new StringBuilder();
         ReadChar();
 
-        while (_currentChar != '"' && _currentChar != ASCII_NULL)
+        while (_currentChar is not '"' and not ASCII_NULL)
         {
             res.Append(_currentChar);
             ReadChar();
@@ -179,7 +178,7 @@ public class Lexer
         return res.ToString();
     }
 
-    void ReadChar()
+    private void ReadChar()
     {
         _currentChar = _readPosition < _input.Length ? _input[_readPosition] : ASCII_NULL;
         _position = _readPosition;
@@ -189,7 +188,7 @@ public class Lexer
 
     private char PeekChar() => _readPosition < _input.Length ? _input[_readPosition] : ASCII_NULL;
 
-    void SkipWhitespaces()
+    private void SkipWhitespaces()
     {
         while (_currentChar is ' ' or '\t' or '\n' or '\r')
         {
@@ -203,7 +202,7 @@ public class Lexer
         }
     }
 
-    private bool IsDigit(char currentChar) => char.IsAsciiDigit(currentChar);
+    private static bool IsDigit(char currentChar) => char.IsAsciiDigit(currentChar);
 
-    private bool IsLetter(char currentChar) => currentChar == '_' || char.IsAsciiLetter(currentChar);
+    private static bool IsLetter(char currentChar) => currentChar == '_' || char.IsAsciiLetter(currentChar);
 }

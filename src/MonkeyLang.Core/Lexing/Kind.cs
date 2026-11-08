@@ -1,4 +1,4 @@
-namespace MonkeyLang.Core.Token;
+namespace MonkeyLang.Core.Lexing;
 
 public enum Kind
 {
@@ -7,8 +7,8 @@ public enum Kind
 
     // Identifiers + literals
     Ident,
-    Int,
-    String,
+    IntegerType,
+    StringType,
 
     // Operators
     Assign,
@@ -65,8 +65,8 @@ public static class KindExtensions
         Kind.Illegal => "ILLEGAL",
         Kind.Eof => "EOF",
         Kind.Ident => "IDENT",
-        Kind.Int => "INT",
-        Kind.String => "STRING",
+        Kind.IntegerType => "INT",
+        Kind.StringType => "STRING",
         Kind.Assign => "=",
         Kind.Plus => "+",
         Kind.Minus => "-",
