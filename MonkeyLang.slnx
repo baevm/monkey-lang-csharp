@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MonkeyLang.Cli/MonkeyLang.Cli.csproj" />
+    <Project Path="src/MonkeyLang.Compiler/MonkeyLang.Compiler.csproj" />
+    <Project Path="src/MonkeyLang.Core/MonkeyLang.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MonkeyLang.Core.Tests/MonkeyLang.Core.Tests.csproj" />
+  </Folder>
+</Solution>
