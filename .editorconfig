@@ -122,6 +122,9 @@ csharp_style_pattern_local_over_anonymous_function = false:none
 dotnet_diagnostic.IDE0031.severity = silent
 
 # Enforced on build
+# IDE2000: no consecutive blank lines
+dotnet_style_allow_multiple_blank_lines_experimental = false
+dotnet_diagnostic.IDE2000.severity = error
 # IDE0005: unused usings
 dotnet_diagnostic.IDE0005.severity = warning
 
