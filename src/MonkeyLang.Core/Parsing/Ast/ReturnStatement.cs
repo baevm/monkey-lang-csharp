@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace MonkeyLang.Core.Parsing;
+namespace MonkeyLang.Core.Parsing.Ast;
 
 public sealed record ReturnStatement
 {

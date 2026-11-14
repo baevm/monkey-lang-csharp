@@ -1,4 +1,4 @@
-namespace MonkeyLang.Core.Parsing;
+namespace MonkeyLang.Core.Parsing.Ast;
 
 public readonly union Statement(
     LetStatement,
