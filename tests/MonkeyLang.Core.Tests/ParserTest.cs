@@ -45,5 +45,43 @@ public sealed class ParserTests
         Assert.That(actualValue, Is.EqualTo(expectedValue),
             $"Let statement value is not {expectedValue}. Got: {actualValue}");
     }
+
+    [TestCase("return 5;", 5)]
+    [TestCase("return fooBar;", "fooBar")]
+    [TestCase("return 100500;", 100500)]
+    [TestCase("return true;", true)]
+    public void ParseReturnStatements(string input, object expectedValue)
+    {
+        var lexer = new Lexer(input);
+        var parser = new Parser(lexer);
+
+        var program = parser.ParseProgram();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(parser.Errors, Is.Empty, $"Found errors while parsing {string.Join('\n', parser.Errors)}");
+            Assert.That(program.Body, Has.Count.EqualTo(1), "Not enough statements in program");
+        }
+
+        var stmt = program.Body.First();
+
+        if (stmt is not ReturnStatement returnStatement) throw new AssertionException($"statement is not ReturnStatement. Got: {stmt}");
+
+        if (returnStatement.ReturnValue is not { } valueExpr) throw new AssertionException("return statement has no value");
+
+        object actualValue = (expectedValue, valueExpr) switch
+        {
+            (int, IntegerLiteral integer) => integer.Value,
+            (bool, BooleanLiteral boolean) => boolean.Value,
+            (string, Identifier identifier) => identifier.Value,
+            (string, StringLiteral literal) => literal.Value,
+            _ => throw new AssertionException(
+                $"Type mismatch: expected {expectedValue.GetType().Name} ({expectedValue}), " +
+                $"got {valueExpr.Value?.GetType().Name} ({valueExpr.Value})")
+        };
+
+        Assert.That(actualValue, Is.EqualTo(expectedValue),
+            $"Return statement value is not {expectedValue}. Got: {actualValue}");
+    }
 }
 
