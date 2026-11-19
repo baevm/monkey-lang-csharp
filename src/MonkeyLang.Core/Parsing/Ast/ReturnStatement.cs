@@ -4,7 +4,7 @@ namespace MonkeyLang.Core.Parsing.Ast;
 
 public sealed record ReturnStatement
 {
-    public required Expression ReturnValue { get; init; }
+    public required Expression? ReturnValue { get; init; }
 
     public override string ToString()
     {

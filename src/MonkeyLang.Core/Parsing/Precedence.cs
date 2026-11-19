@@ -17,7 +17,7 @@ public enum Precedence
 
 public static class PrecedenceExtension
 {
-    public static Precedence? KindToPrecedence(Kind kind)
+    public static Precedence? KindToPrecedence(this Kind kind)
     {
         return kind switch
         {

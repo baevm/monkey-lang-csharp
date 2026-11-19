@@ -2,7 +2,7 @@ namespace MonkeyLang.Core.Parsing.Ast;
 
 public sealed record FunctionLiteral
 {
-    public required string Name { get; init; }
+    public required string Name { get; set; }
     public required List<Identifier> Parameters { get; init; }
     public required BlockStatement Body { get; init; }
 
