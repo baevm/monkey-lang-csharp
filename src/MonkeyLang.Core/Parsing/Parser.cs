@@ -72,16 +72,80 @@ public sealed class Parser
 
     private Statement? ParseForStatement()
     {
-        throw new NotImplementedException();
+        if (!ExpectPeek(Kind.Lparen)) return null;
+
+        NextToken();
+
+        var init = ParseStatement();
+        if (!init.HasValue) return null;
+
+        // skip semicolon
+        NextToken();
+
+        var test = ParseExpression(Precedence.Lowest);
+        if (!test.HasValue) return null;
+
+        if (!ExpectPeek(Kind.Semicolon)) return null;
+
+        NextToken();
+
+        var update = ParseExpression(Precedence.Lowest);
+        if (!update.HasValue) return null;
+
+        if (!ExpectPeek(Kind.Rparen)) return null;
+        if (!ExpectPeek(Kind.Lbrace)) return null;
+
+        var body = ParseBlockStatement();
+
+        var forStmt = new ForStatement
+        {
+            Init = init.Value,
+            Test = test.Value,
+            Update = update.Value,
+            Body = body,
+        };
+
+        if (IsPeekToken(Kind.Semicolon))
+        {
+            NextToken();
+        }
+
+        return new Statement(forStmt);
     }
 
-    private Expression? ParseExpession(Precedence precedence)
+    private BlockStatement ParseBlockStatement()
+    {
+        var stmts = new List<Statement>();
+
+        NextToken();
+
+        while (!IsCurrToken(Kind.Rbrace) && !IsCurrToken(Kind.Eof))
+        {
+            var stmt = ParseStatement();
+
+            if (stmt.HasValue)
+            {
+                stmts.Add(stmt.Value);
+            }
+
+            NextToken();
+        }
+
+        var blockStmt = new BlockStatement
+        {
+            Statements = stmts.ToArray(),
+        };
+
+        return blockStmt;
+    }
+
+    private Expression? ParseExpression(Precedence precedence)
     {
         var prefix = ParsePrefix(_currToken.Kind);
 
         if (!prefix.HasValue)
         {
-            if (Errors.Last() is UnexpectedToken unexpToken &&
+            if (Errors.Count > 0 && Errors.Last() is UnexpectedToken unexpToken &&
                 (unexpToken.Info.Line != _lexer.line || unexpToken.Info.Column != _lexer.column))
             {
                 PeekError(null);
@@ -133,7 +197,7 @@ public sealed class Parser
         };
     }
 
-    private Expression? ParseInfix(Kind kind, Expression? left)
+    private Expression? ParseInfix(Kind kind, Expression left)
     {
         return kind switch
         {
@@ -147,23 +211,298 @@ public sealed class Parser
         };
     }
 
-    private Expression? ParseIndexExpression(Expression? left) => throw new NotImplementedException();
+    private Expression? ParseIndexExpression(Expression left)
+    {
+        NextToken();
 
-    private Expression? ParseCallExpression(Expression? left) => throw new NotImplementedException();
+        var expr = ParseExpression(Precedence.Lowest);
 
-    private Expression? ParseInfixExpression(Expression? left) => throw new NotImplementedException();
+        if (!expr.HasValue) return null;
 
-    private Expression? ParseHashLiteral() => throw new NotImplementedException();
+        var indexExpr = new IndexExpression
+        {
+            Left = left,
+            Index = expr.Value,
+        };
 
-    private Expression? ParseArrayLiteral() => throw new NotImplementedException();
+        if (!ExpectPeek(Kind.Rbracket)) return null;
 
-    private Expression? ParseFunctionLiteral() => throw new NotImplementedException();
+        return new Expression(indexExpr);
+    }
 
-    private Expression? ParseIfExpression() => throw new NotImplementedException();
+    private Expression? ParseCallExpression(Expression left)
+    {
+        var arguments = ParseExpressionList(Kind.Rparen);
 
-    private Expression? ParseGroupedExpression() => throw new NotImplementedException();
+        var callExpr = new CallExpression
+        {
+            Arguments = arguments,
+            Function = left,
+        };
 
-    private Expression? ParsePrefixExpression() => throw new NotImplementedException();
+        return new Expression(callExpr);
+    }
+
+    private List<Expression> ParseExpressionList(Kind end)
+    {
+        var list = new List<Expression>();
+
+        if (IsPeekToken(end))
+        {
+            NextToken();
+            return list;
+        }
+
+        NextToken();
+
+        var expr = ParseExpression(Precedence.Lowest);
+        if (expr.HasValue)
+        {
+            list.Add(expr.Value);
+        }
+
+        while (IsPeekToken(Kind.Comma))
+        {
+            NextToken();
+            NextToken();
+
+            var nextExpr = ParseExpression(Precedence.Lowest);
+            if (nextExpr.HasValue)
+            {
+                list.Add(nextExpr.Value);
+            }
+        }
+
+        if (!ExpectPeek(end))
+        {
+            return [];
+        }
+
+        return list;
+    }
+
+    private Expression? ParseInfixExpression(Expression left)
+    {
+        Kind? op = _currToken.Value switch
+        {
+            "+=" => Kind.AssignAdd,
+            "-=" => Kind.AssignSub,
+            "*=" => Kind.AssignMul,
+            "/=" => Kind.AssignDiv,
+
+            "=" => Kind.Assign,
+            "+" => Kind.Plus,
+            "-" => Kind.Minus,
+            "*" => Kind.Asterisk,
+            "/" => Kind.Slash,
+
+            "==" => Kind.Eq,
+            "!=" => Kind.NotEq,
+            ">" => Kind.Gt,
+            "<" => Kind.Lt,
+
+            _ => null,
+        };
+
+        if (op is not Kind operatorKind) return null;
+
+        var precedence = CurrPrecedence();
+
+        NextToken();
+
+        var right = ParseExpression(precedence);
+
+        if (!right.HasValue) return null;
+
+        var infixExpr = new InfixExpression
+        {
+            Left = left,
+            Operator = operatorKind,
+            Right = right.Value,
+        };
+
+        return new Expression(infixExpr);
+    }
+
+    private Expression? ParseHashLiteral()
+    {
+        var hashLit = new HashLiteral
+        {
+            Pairs = [],
+        };
+
+        while (!IsPeekToken(Kind.Rbrace))
+        {
+            NextToken();
+
+            var key = ParseExpression(Precedence.Lowest);
+            if (!ExpectPeek(Kind.Colon) || !key.HasValue)
+            {
+                return null;
+            }
+
+            NextToken();
+            var val = ParseExpression(Precedence.Lowest);
+
+            if (!val.HasValue) return null;
+
+            hashLit.Pairs.Add(new KeyValuePair<Expression, Expression>(key.Value, val.Value));
+
+            if (!IsPeekToken(Kind.Rbrace) && !ExpectPeek(Kind.Comma))
+            {
+                return null;
+            }
+        }
+
+        if (!ExpectPeek(Kind.Rbrace)) return null;
+
+        return new Expression(hashLit);
+    }
+
+    private Expression? ParseArrayLiteral()
+    {
+        var arrayLit = new ArrayLiteral
+        {
+            Elements = ParseExpressionList(Kind.Rbracket),
+        };
+
+        return new Expression(arrayLit);
+    }
+
+    private Expression? ParseFunctionLiteral()
+    {
+        if (!ExpectPeek(Kind.Lparen)) return null;
+
+        var parameters = ParseFunctionParameters();
+
+        if (!ExpectPeek(Kind.Lbrace)) return null;
+
+        var body = ParseBlockStatement();
+
+        var funcLiteral = new FunctionLiteral
+        {
+            Parameters = parameters,
+            Body = body,
+            Name = "",
+        };
+
+        return new Expression(funcLiteral);
+    }
+
+    private List<Identifier> ParseFunctionParameters()
+    {
+        var identifiers = new List<Identifier>();
+
+        if (IsPeekToken(Kind.Rparen))
+        {
+            NextToken();
+            return identifiers;
+        }
+
+        NextToken();
+
+        var ident = new Identifier
+        {
+            Value = _currToken.Value,
+        };
+
+        identifiers.Add(ident);
+
+        while (IsPeekToken(Kind.Comma))
+        {
+            NextToken();
+            NextToken();
+
+            var nextIdent = new Identifier
+            {
+                Value = _currToken.Value,
+            };
+
+            identifiers.Add(nextIdent);
+        }
+
+        NextToken();
+
+        return identifiers;
+    }
+
+    private Expression? ParseIfExpression()
+    {
+        if (!ExpectPeek(Kind.Lparen)) return null;
+
+        NextToken();
+
+        var cond = ParseExpression(Precedence.Lowest);
+        if (!cond.HasValue) return null;
+
+        if (!ExpectPeek(Kind.Rparen)) return null;
+        if (!ExpectPeek(Kind.Lbrace)) return null;
+
+        var conseq = ParseBlockStatement();
+
+        BlockStatement? alt = null;
+
+        if (IsPeekToken(Kind.Else))
+        {
+            NextToken();
+
+            if (!ExpectPeek(Kind.Lbrace))
+            {
+                return null;
+            }
+
+            alt = ParseBlockStatement();
+        }
+
+        var ifExpr = new IfExpression
+        {
+            Condition = cond.Value,
+            Consequence = conseq,
+            Alternative = alt,
+        };
+
+        return new Expression(ifExpr);
+    }
+
+    private Expression? ParseGroupedExpression()
+    {
+        NextToken();
+
+        var expr = ParseExpression(Precedence.Lowest);
+
+        if (!ExpectPeek(Kind.Rparen))
+        {
+            return null;
+        }
+
+        return expr;
+    }
+
+    private Expression? ParsePrefixExpression()
+    {
+        Kind? op = _currToken.Value switch
+        {
+            "-" => Kind.Minus,
+            "!" => Kind.Bang,
+            _ => null,
+        };
+
+        if (op is not Kind operatorKind) return null;
+
+        NextToken();
+
+        var right = ParseExpression(Precedence.Prefix);
+
+        if (!right.HasValue) return null;
+
+        var prefixExpr = new PrefixExpression
+        {
+            Operator = operatorKind,
+            Right = right.Value,
+        };
+
+        return new Expression(prefixExpr);
+    }
 
     private Expression? ParseIntegerLiteral()
     {
@@ -184,11 +523,11 @@ public sealed class Parser
 
     private Expression? ParseStringLiteral() => new Expression(new StringLiteral { Value = _currToken.Value });
 
-    private Statement? ParseReturnStatement()
+    private Statement ParseReturnStatement()
     {
         NextToken();
 
-        var returnValue = ParseExpession(Precedence.Lowest);
+        var returnValue = ParseExpression(Precedence.Lowest);
 
         var returnStmt = new Statement(new ReturnStatement { ReturnValue = returnValue });
 
@@ -219,7 +558,7 @@ public sealed class Parser
 
         NextToken();
 
-        var value = ParseExpession(Precedence.Lowest);
+        var value = ParseExpression(Precedence.Lowest);
 
         if (value is FunctionLiteral functionLiteral)
         {
@@ -240,7 +579,24 @@ public sealed class Parser
         return new Statement(letStmt);
     }
 
-    private Statement? ParseExpressionStatement() => throw new NotImplementedException();
+    private Statement? ParseExpressionStatement()
+    {
+        var expression = ParseExpression(Precedence.Lowest);
+
+        if (!expression.HasValue) return null;
+
+        var exprStatement = new ExpressionStatement
+        {
+            Expression = expression.Value,
+        };
+
+        if (IsPeekToken(Kind.Semicolon))
+        {
+            NextToken();
+        }
+
+        return new Statement(exprStatement);
+    }
 
     private bool ExpectPeek(Kind expected)
     {
@@ -271,6 +627,14 @@ public sealed class Parser
 
     private Precedence PeekPrecendence()
     {
-        return _currToken.Kind.KindToPrecedence() ?? Precedence.Lowest;
+        return _peekToken.Kind.KindToPrecedence() ?? Precedence.Lowest;
+    }
+
+    private Precedence CurrPrecedence()
+    {
+        var precedence = _currToken.Kind.KindToPrecedence();
+
+        if (!precedence.HasValue) return Precedence.Lowest;
+        return precedence.Value;
     }
 }

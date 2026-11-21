@@ -4,5 +4,5 @@ public sealed record BooleanLiteral
 {
     public bool Value { get; init; }
 
-    public override string ToString() => Value.ToString();
+    public override string ToString() => Value.ToString().ToLower();
 }

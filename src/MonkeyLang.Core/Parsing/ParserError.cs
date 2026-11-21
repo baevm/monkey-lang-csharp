@@ -19,9 +19,9 @@ public sealed record UnexpectedToken
     public Kind Got { get; init; }
     public required InfoPosition Info { get; init; }
 
-    public override string ToString() => Expected is not null
-        ? $"SyntaxError(Line: {Info.Line}, Column: {Info.Column}): Expected next token to be '{Expected}', got '{Got}' instead"
-        : $"SyntaxError(Line: {Info.Line}, Column: {Info.Column}): Unexpected token: '{Got}'";
+    public override string ToString() => Expected is Kind expected
+        ? $"SyntaxError(Line: {Info.Line}, Column: {Info.Column}): Expected next token to be '{expected.AsString()}', got '{Got.AsString()}' instead"
+        : $"SyntaxError(Line: {Info.Line}, Column: {Info.Column}): Unexpected token: '{Got.AsString()}'";
 };
 
 public sealed record MissingPrefixParseFn(Kind Kind)

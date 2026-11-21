@@ -13,4 +13,7 @@ public readonly union Expression(
     IfExpression,
     CallExpression,
     IndexExpression
-);
+)
+{
+    public override string ToString() => Value?.ToString() ?? "";
+};

@@ -19,6 +19,6 @@ public sealed record InfixExpression
 
     public override string ToString()
     {
-        return "({" + $"{Operator}" + "}" + $"{Operator}" + "{" + $"{Right}" + "})";
+        return "(" + $"{Left}" + $" {Operator.AsString()} " + $"{Right}" + ")";
     }
 }

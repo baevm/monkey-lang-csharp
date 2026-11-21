@@ -9,6 +9,6 @@ public sealed record PrefixExpression
 
     public override string ToString()
     {
-        return "{" + $"{Operator}" + "}" + "{" + $"{Right}" + "}";
+        return "(" + $"{Operator.AsString()}" + $"{Right}" + ")";
     }
 }
