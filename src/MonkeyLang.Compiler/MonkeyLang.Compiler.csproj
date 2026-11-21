@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../MonkeyLang.Core/MonkeyLang.Core.csproj" />
+  </ItemGroup>
 
 </Project>
