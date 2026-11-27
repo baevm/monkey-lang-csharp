@@ -3,6 +3,6 @@ namespace MonkeyLang.Compiler.Runtime;
 public sealed record CompiledFunctionValue
 {
     public required byte[] Instructions { get; init; }
-    public required uint NumLocals { get; init; }
-    public required uint NumParameters { get; init; }
+    public required int NumLocals { get; init; }
+    public required int NumParameters { get; init; }
 }

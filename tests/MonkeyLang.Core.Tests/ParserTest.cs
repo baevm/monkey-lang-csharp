@@ -369,13 +369,13 @@ public sealed class ParserTests
     private static T ParseExpression<T>(string input) where T : class => GetNode<T>(ParseExpression(input).Value);
 
     private static Expression ParseExpression(string input) =>
-        GetNode<ExpressionStatement>(Parse(input).Body[0].Value).Expression;
+        GetNode<ExpressionStatement>(Parse(input).Body[0].Value).Expression.Value;
 
     private static Expression GetBlockExpression(BlockStatement block)
     {
         Assert.That(block.Statements, Has.Length.EqualTo(1));
 
-        return GetNode<ExpressionStatement>(block.Statements[0].Value).Expression;
+        return GetNode<ExpressionStatement>(block.Statements[0].Value).Expression.Value;
     }
 
     private static void AssertIntegerInfixExpression(Expression expression, int left, string expectedOperator, int right)

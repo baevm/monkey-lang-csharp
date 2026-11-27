@@ -48,7 +48,7 @@ public sealed class MakeTests
             Opcode.OpClosure.Make([65535, 255]),
         };
 
-        Instructions concated = new Instructions(instructions.SelectMany((i) => i).ToArray());
+        Instructions concated = new Instructions(instructions.SelectMany((i) => i).ToList());
 
         var expected = "0000 OpAdd \n0001 OpGetLocal 1 \n0003 OpConstant 2 \n0006 OpConstant 65535 \n0009 OpClosure 65535 255 \n";
         Assert.That(expected, Is.EqualTo(concated.ToString()));
@@ -81,7 +81,7 @@ public sealed class MakeTests
         var instruction = opcode.Make(operands);
         var def = opcode.GetDefinition();
 
-        var (operandsRead, n) = def.ReadOperands(instruction[1..]);
+        var (operandsRead, n) = def.ReadOperands(instruction[1..].ToList());
 
         Assert.That(n, Is.EqualTo(bytesRead), $"N wrong. want {bytesRead}, got: {n}");
 
