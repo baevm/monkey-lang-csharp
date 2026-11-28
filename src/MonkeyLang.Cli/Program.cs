@@ -1,27 +1,33 @@
 ﻿using ConsoleAppFramework;
 using MonkeyLang.Cli;
+using MonkeyLang.Compiler;
 
-sealed class Program
+sealed class ProgramCli
 {
     public static void Main(string[] args)
     {
-        ConsoleApp.Run(args, ([Argument] string? path = null, bool repl = false) =>
+        ConsoleApp.Run(args, int ([Argument] string? path = null, bool repl = false) =>
         {
-            Console.WriteLine($"Parsing {path}, repl: {repl}");
-
-            var cli = new MonkeCli();
-
             if (path is not null)
             {
-                var res = MonkeCli.ExecuteFile(path);
+                var result = MonkeCli.ExecuteFile(path);
+                if (result.Value is Err<string> error)
+                {
+                    Console.Error.WriteLine(error.Error);
+                    return 1;
+                }
 
-                return;
+                return 0;
             }
+
+            Console.WriteLine($"Parsing {path}, repl: {repl}");
 
             if (repl == true)
             {
                 MonkeCli.Start();
             }
+
+            return 0;
         });
     }
 }

@@ -651,7 +651,7 @@ public sealed class CompilerTest
         var program = parser.ParseProgram();
         Assert.That(parser.Errors, Is.Empty, $"Parser errors for {input}");
 
-        var compiler = new Compiler();
+        var compiler = new MonkeyCompiler();
         var result = compiler.Compile(program);
 
         Assert.That(result.Value, Is.TypeOf<Success>(), "Compilation result");
@@ -678,7 +678,7 @@ public sealed class CompilerTest
     [Test]
     public void CompilerScopes()
     {
-        var compiler = new Compiler();
+        var compiler = new MonkeyCompiler();
         var globalSymbolTable = compiler.SymbolTable;
 
         Assert.That(compiler.ScopeIndex, Is.Zero);

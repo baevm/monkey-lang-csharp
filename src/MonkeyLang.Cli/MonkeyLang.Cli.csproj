@@ -11,4 +11,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../MonkeyLang.Compiler/MonkeyLang.Compiler.csproj" />
+    <ProjectReference Include="../MonkeyLang.Shared/MonkeyLang.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

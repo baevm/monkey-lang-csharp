@@ -1,3 +1,4 @@
+using System.Globalization;
 using MonkeyLang.Compiler.Runtime.Interfaces;
 
 namespace MonkeyLang.Compiler.Runtime;
@@ -17,10 +18,24 @@ public readonly union RuntimeValue(
     ClosureValue
 ) : IInspectable
 {
-    public string Inspect()
+    public string Inspect() => this switch
     {
-        return "";
-    }
+        IntegerValue integer => integer.Value.ToString(CultureInfo.InvariantCulture),
+        BooleanValue boolean => boolean.Value ? "true" : "false",
+        NullValue => "null",
+        StringValue text => text.Value,
+        ReturnValue result => result.Value.Inspect(),
+        InternalErrorValue error => $"ERROR: {error.message}",
+        FunctionValue function => function.Inspect(),
+        BuiltinValue => "builtin function",
+        ArrayValue array => $"[{string.Join(", ", array.Elements.Select(element => element.Inspect()))}]",
+        HashObjectValue hash => "{"
+            + string.Join(", ", hash.Pairs.Values.Select(pair => $"{pair.Key.Inspect()}: {pair.Value.Inspect()}"))
+            + "}",
+        CompiledFunctionValue => "CompiledFunction",
+        ClosureValue => "Closure",
+        _ => string.Empty,
+    };
 
     public HashKey? GetHashKey()
     {

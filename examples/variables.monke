@@ -1,0 +1,12 @@
+let a = 100;
+let b = 500;
+
+a += b;
+
+print("Sum result:");
+print(a);
+
+a = 1337;
+
+print("Reassignment:");
+print(a);

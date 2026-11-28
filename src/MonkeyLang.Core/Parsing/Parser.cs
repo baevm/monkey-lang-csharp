@@ -22,7 +22,7 @@ public sealed class Parser
         NextToken();
     }
 
-    private bool IsErr { get => Errors.Count > 0; }
+    public bool IsErr { get => Errors.Count > 0; }
 
     private void NextToken()
     {

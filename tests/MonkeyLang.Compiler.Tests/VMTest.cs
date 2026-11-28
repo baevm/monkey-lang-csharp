@@ -383,7 +383,7 @@ public sealed class VMTest
         var program = parser.ParseProgram();
         Assert.That(parser.Errors, Is.Empty, "Parser errors");
 
-        var compiler = new Compiler();
+        var compiler = new MonkeyCompiler();
         var result = compiler.Compile(program);
         Assert.That(result.Value, Is.TypeOf<Success>(), "Compilation result");
 

@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../MonkeyLang.Core/MonkeyLang.Core.csproj" />
+    <ProjectReference Include="../MonkeyLang.Shared/MonkeyLang.Shared.csproj" />
     <InternalsVisibleTo Include="MonkeyLang.Compiler.Tests" />
   </ItemGroup>
 

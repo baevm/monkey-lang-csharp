@@ -18,12 +18,12 @@ public readonly union BuiltinFnError(
     {
         return this switch
         {
-            UnknownOperator e => $"unknown operator: {e}",
-            UnknownIdentifier e => $"unknown identifier: {e}",
-            TypeError e => $"type error: {e}",
-            IndexNotSupported e => $"index operator not supported  {e}",
-            UnknownHashKey e => $"unknown as hash key: {e}",
-            WrongNumberOfArgs e => $"wrong number of arguments: {e}",
+            UnknownOperator e => $"unknown operator: {e.Message}",
+            UnknownIdentifier e => $"unknown identifier: {e.Message}",
+            TypeError e => $"type error: {e.Message}",
+            IndexNotSupported e => $"index operator not supported: {e.Message}",
+            UnknownHashKey e => $"unknown as hash key: {e.Message}",
+            WrongNumberOfArgs e => $"wrong number of arguments. {e.Message}",
         };
     }
 };

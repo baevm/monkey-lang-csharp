@@ -24,7 +24,7 @@ public class CompilationScope
     public required EmittedInstruction? prevInstruction { get; set; }
 }
 
-public class Compiler
+public class MonkeyCompiler
 {
     /// <summary>
     /// Constant pool
@@ -39,7 +39,7 @@ public class Compiler
 
     private Instructions _currentInstructions => CurrentScope.instructions;
 
-    public Compiler()
+    public MonkeyCompiler()
     {
         var mainScope = new CompilationScope
         {
@@ -57,7 +57,7 @@ public class Compiler
         ScopeIndex = 0;
     }
 
-    public Compiler(SymbolTable symbolTable, List<RuntimeValue> constants) : this()
+    public MonkeyCompiler(SymbolTable symbolTable, List<RuntimeValue> constants) : this()
     {
         SymbolTable = symbolTable;
         _constants = constants;

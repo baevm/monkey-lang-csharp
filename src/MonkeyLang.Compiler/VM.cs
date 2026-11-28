@@ -1,10 +1,9 @@
 using System.Buffers.Binary;
-using System.Linq;
 using MonkeyLang.Compiler.Runtime;
 
 namespace MonkeyLang.Compiler;
 
-class VM
+public class VM
 {
     private const int STACK_SIZE = 2048;
     private const int MAX_FRAMES = 1024;
@@ -17,7 +16,7 @@ class VM
     /// Stack Pointer
     /// </summary>
     private int _sp;
-    private List<RuntimeValue> _globals;
+    public List<RuntimeValue> Globals { get; }
     private List<Frame> _frames;
     private int _frameIndex;
 
@@ -53,14 +52,14 @@ class VM
         _constants = bytecode.Constants;
         _stack = stack;
         _sp = 0;
-        _globals = globals;
+        Globals = globals;
         _frameIndex = 1;
         _frames = frames;
     }
 
     public VM(Bytecode bytecode, List<RuntimeValue> globals) : this(bytecode)
     {
-        _globals = globals;
+        Globals = globals;
     }
 
     public Result<VMError> Run()
@@ -205,7 +204,7 @@ class VM
                     UpdateFramePointer(3);
 
                     var value = Pop();
-                    _globals[globalIdx] = value;
+                    Globals[globalIdx] = value;
                     var res = Push(value);
                     if (res.IsErr()) return res;
                     break;
@@ -215,7 +214,7 @@ class VM
                     var globalIdx = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
                     UpdateFramePointer(3);
 
-                    var obj = _globals[globalIdx];
+                    var obj = Globals[globalIdx];
                     var res = Push(obj);
                     if (res.IsErr()) return res;
                     break;
