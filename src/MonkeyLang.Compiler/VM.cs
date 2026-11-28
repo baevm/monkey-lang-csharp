@@ -17,13 +17,17 @@ public class VM
     /// </summary>
     private int _sp;
     public List<RuntimeValue> Globals { get; }
-    private List<Frame> _frames;
+    private readonly Frame[] _frames = new Frame[MAX_FRAMES];
     private int _frameIndex;
 
-    private Frame _currentFrame => _frames[_frameIndex - 1];
+    private ref Frame _currentFrame => ref _frames[_frameIndex - 1];
     private int _currentFrameBasePointer => _currentFrame.BasePointer;
 
     public RuntimeValue? GetRunResult => _sp >= 0 && _sp < _stack.Count ? _stack[_sp] : (RuntimeValue?)null;
+
+    private static readonly Result<VMError> SuccessResult = new Success();
+    private static readonly RuntimeValue TrueValue = new BooleanValue { Value = true };
+    private static readonly RuntimeValue FalseValue = new BooleanValue { Value = false };
 
     public VM(Bytecode bytecode)
     {
@@ -41,20 +45,18 @@ public class VM
         };
 
         var mainFrame = new Frame(mainClosure, 0);
-        var frames = new List<Frame>(MAX_FRAMES)
-        {
-            mainFrame
-        };
+        _frames[0] = mainFrame;
+        _frameIndex = 1;
 
-        List<RuntimeValue> globals = Enumerable.Range(0, STACK_SIZE).Select<int, RuntimeValue>(_ => new NullValue()).ToList();
-        List<RuntimeValue> stack = Enumerable.Range(0, GLOBALS_SIZE).Select<int, RuntimeValue>(_ => new NullValue()).ToList();
+        RuntimeValue nullValue = new NullValue();
+
+        List<RuntimeValue> globals = Enumerable.Repeat(nullValue, STACK_SIZE).ToList();
+        List<RuntimeValue> stack = Enumerable.Repeat(nullValue, GLOBALS_SIZE).ToList();
 
         _constants = bytecode.Constants;
         _stack = stack;
         _sp = 0;
         Globals = globals;
-        _frameIndex = 1;
-        _frames = frames;
     }
 
     public VM(Bytecode bytecode, List<RuntimeValue> globals) : this(bytecode)
@@ -84,7 +86,7 @@ public class VM
             {
                 case Opcode.OpConstant:
                 {
-                    var constIndex = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var constIndex = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var constant = _constants[constIndex];
@@ -174,7 +176,7 @@ public class VM
                 }
                 case Opcode.OpJumpNotTruthy:
                 {
-                    var pos = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var pos = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var cond = Pop();
@@ -187,7 +189,7 @@ public class VM
                 }
                 case Opcode.OpJump:
                 {
-                    var pos = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var pos = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     SetFramePointer(pos);
                     break;
                 }
@@ -200,7 +202,7 @@ public class VM
                 }
                 case Opcode.OpSetGlobal:
                 {
-                    var globalIdx = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var globalIdx = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var value = Pop();
@@ -211,7 +213,7 @@ public class VM
                 }
                 case Opcode.OpGetGlobal:
                 {
-                    var globalIdx = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var globalIdx = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var obj = Globals[globalIdx];
@@ -221,7 +223,7 @@ public class VM
                 }
                 case Opcode.OpArray:
                 {
-                    var numElements = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var numElements = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var arr = BuildArray(_sp - numElements, _sp);
@@ -233,7 +235,7 @@ public class VM
                 }
                 case Opcode.OpHash:
                 {
-                    var numElements = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var numElements = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     UpdateFramePointer(3);
 
                     var hash = BuildHash(_sp - numElements, _sp);
@@ -324,7 +326,7 @@ public class VM
                 }
                 case Opcode.OpClosure:
                 {
-                    var constIndex = BinaryPrimitives.ReadUInt16BigEndian(ins[(i + 1)..(i + 3)].ToArray());
+                    var constIndex = BinaryPrimitives.ReadUInt16BigEndian(ins.AsSpan()[(i + 1)..(i + 3)]);
                     byte numFree = ins[i + 3];
 
                     UpdateFramePointer(4);
@@ -354,7 +356,7 @@ public class VM
             }
         }
 
-        return new Success();
+        return SuccessResult;
     }
 
     private Result<VMError> ExecuteCall(byte numArgs)
@@ -478,10 +480,10 @@ public class VM
             };
         }
 
-        return new Success();
+        return SuccessResult;
     }
 
-    private static RuntimeValue NativeBooleanToBooleanObject(bool v) => new BooleanValue { Value = v == true };
+    private static RuntimeValue NativeBooleanToBooleanObject(bool v) => v ? TrueValue : FalseValue;
 
     private Result<VMError> ExecuteIntegerComparison(Opcode? opcode, IntegerValue leftInt, IntegerValue rightInt)
     {
@@ -511,7 +513,7 @@ public class VM
         _stack[_sp] = val;
         _sp += 1;
 
-        return new Success();
+        return SuccessResult;
     }
 
     private RuntimeValue Pop()
@@ -522,16 +524,8 @@ public class VM
 
     private void PushFrame(Frame frame)
     {
-        if (_frames.Count == _frameIndex)
-        {
-            _frames.Add(frame);
-        }
-        else
-        {
-            _frames[_frameIndex] = frame;
-        }
-
-        _frameIndex += 1;
+        _frames[_frameIndex] = frame;
+        _frameIndex++;
     }
 
     private Frame PopFrame()
@@ -575,15 +569,13 @@ public class VM
     private Result<VMError> CallClosure(ClosureValue closure, int numArgs)
     {
         if (closure.Func.NumParameters != numArgs) return new Err<VMError>(VMError.WrongNumberOfArgs);
+        if (_frameIndex >= _frames.Length) return new Err<VMError>(VMError.StackOverflow);
 
-        var numLocals = closure.Func.NumLocals;
-        var frame = new Frame(closure, _sp - numArgs);
+        var basePointer = _sp - numArgs;
+        _frames[_frameIndex++] = new Frame(closure, basePointer);
+        _sp = basePointer + closure.Func.NumLocals;
 
-        var bp = frame.BasePointer;
-        PushFrame(frame);
-        _sp = bp + numLocals;
-
-        return new Success();
+        return SuccessResult;
     }
 
     private Result<VMError> CallBuiltinFunction(BuiltinValue builtinVal, byte numArgs)

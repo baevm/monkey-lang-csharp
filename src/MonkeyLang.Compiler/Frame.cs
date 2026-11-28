@@ -2,7 +2,7 @@ using MonkeyLang.Compiler.Runtime;
 
 namespace MonkeyLang.Compiler;
 
-public sealed class Frame
+public struct Frame
 {
     public ClosureValue Closure { get; }
     public int Ip { get; set; }
