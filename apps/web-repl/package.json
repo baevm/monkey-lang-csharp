@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "wasm:build": "node scripts/build-wasm.mjs",
-    "build": "run-p type-check \"build-only {@}\" --",
+    "build": "run-s \"build-only {@}\" type-check --",
     "preview": "vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",

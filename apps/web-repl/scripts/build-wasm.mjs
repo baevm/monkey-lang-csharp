@@ -22,7 +22,16 @@ const published = mkdtempSync(join(tmpdir(), 'monkey-wasm-'))
 try {
   execFileSync(
     'dotnet',
-    ['publish', project, '-c', 'Release', '-o', published, '-p:RunAOTCompilation=true'],
+    [
+      'publish',
+      project,
+      '-c',
+      'Release',
+      '-o',
+      published,
+      '-p:RunAOTCompilation=true',
+      ...process.argv.slice(2),
+    ],
     { stdio: 'inherit' },
   )
 

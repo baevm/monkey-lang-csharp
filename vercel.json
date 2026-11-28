@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm --dir apps/web-repl install --frozen-lockfile",
+  "buildCommand": "pnpm --dir apps/web-repl run wasm:build -p:TreatWarningsAsErrors=false && pnpm --dir apps/web-repl run build",
+  "outputDirectory": "apps/web-repl/dist",
+  "git": {
+    "deploymentEnabled": false
+  }
+}
