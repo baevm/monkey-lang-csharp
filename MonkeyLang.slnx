@@ -4,6 +4,7 @@
     <Project Path="src/MonkeyLang.Compiler/MonkeyLang.Compiler.csproj" />
     <Project Path="src/MonkeyLang.Core/MonkeyLang.Core.csproj" />
     <Project Path="src/MonkeyLang.Shared/MonkeyLang.Shared.csproj" />
+    <Project Path="src/MonkeyLang.Wasm/MonkeyLang.Wasm.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MonkeyLang.Compiler.Tests/MonkeyLang.Compiler.Tests.csproj" />
