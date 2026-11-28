@@ -32,5 +32,7 @@ public readonly union RuntimeValue(
             _ => null,
         };
     }
+
+    public override string ToString() => Value?.GetType().Name ?? nameof(RuntimeValue);
 };
 

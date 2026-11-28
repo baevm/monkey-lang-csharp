@@ -1,6 +1,16 @@
 namespace MonkeyLang.Compiler;
 
-public union Result<T, E>(Ok<T>, Err<E>);
+public union Result<T, E>(Ok<T>, Err<E>)
+{
+    public T Unwrap() => Value switch
+    {
+        Ok<T> ok => ok.Value,
+        Err<E> => throw new InvalidOperationException(
+            "Called Unwrap() on an Err result"
+        )
+    };
+};
+
 public union Result<E>(Success, Err<E>);
 
 public sealed record Ok<T>(T Value);

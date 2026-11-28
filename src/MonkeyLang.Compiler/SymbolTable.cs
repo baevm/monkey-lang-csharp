@@ -20,7 +20,7 @@ public sealed record Symbol
 
 public sealed class SymbolTable
 {
-    private readonly string[] _builtins = ["len", "first", "last", "push", "print"];
+    private static readonly string[] _builtins = ["len", "first", "last", "push", "print"];
 
     public SymbolTable? Outer { get; }
     private Dictionary<string, Symbol> _store;
@@ -123,7 +123,7 @@ public sealed class SymbolTable
         }
     }
 
-    public string? GetBuiltin(int index)
+    public static string? GetBuiltin(int index)
     {
         return index < _builtins.Length ? _builtins[index] : null;
     }
